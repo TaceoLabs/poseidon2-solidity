@@ -1,7 +1,7 @@
  [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 # Poseidon2 Solidity Library
 
-Minimal Solidity implementation of the **Poseidon2 hash function** over the BN254 scalar field, for EVM compatible chains.
+Minimal Solidity implementation of the **Poseidon2 hash function** over the BN254 and BLS12-381 scalar fields, for EVM compatible chains.
 
 ## Install
 
@@ -23,7 +23,30 @@ Or add it to your `foundry.toml`:
 poseidon2-solidity = "0.2.0"
 ```
 
+Add one of the following to your `remappings.txt`, depending on how you installed the library:
+```
+# forge install
+@taceo/poseidon2/=lib/poseidon2-solidity/src/
+
+# Soldeer
+@taceo/poseidon2/=dependencies/poseidon2-0.3.0/src/
+```
+
 ## Usage
+
+The library ships one Solidity library per field and state size: BN254 and
+BLS12-381, each with state sizes 2, 3 and 4. All of them expose the same API:
+
+- `compress` / `compressUnchecked`: Poseidon2 compression (permutation plus
+  feed-forward of the first input);
+- `permutation` / `permutationUnchecked`: the raw Poseidon2 permutation.
+
+The checked variants revert with `NotInPrimefield` if any input is not reduced
+modulo the field prime. Each function comes as an external array overload
+(linked library call) and an internal scalar overload (inlined into the
+consumer).
+
+### BN254
 
 ```solidity
 import "@taceo/poseidon2/Poseidon2T2_BN254.sol";
@@ -35,8 +58,8 @@ uint256 h3 = Poseidon2T3_BN254.compress([a, b, c]);
 uint256 h4 = Poseidon2T4_BN254.compress([a, b, c, d]);
 ```
 
-Each state size also provides scalar internal overloads. These inline the
-permutation into the consumer and avoid the linked library call:
+The scalar internal overloads inline the permutation into the consumer and
+avoid the linked library call:
 
 ```solidity
 uint256 h2Inline = Poseidon2T2_BN254.compress(a, b);
@@ -49,7 +72,7 @@ uint256[3] memory state = Poseidon2T3_BN254.permutation(a, b, c);
 Use the array overload when bytecode size matters, and the scalar overload when
 call gas matters.
 
-### Gas and bytecode trade-offs
+#### Gas and bytecode trade-offs
 
 The following measurements use Solidity 0.8.24, the legacy compilation pipeline,
 and the default 200 optimizer runs. Gas is for the direct checked library
@@ -118,14 +141,35 @@ forge test --optimizer-runs 1000000 --gas-report
 forge build --optimizer-runs 1000000 --sizes
 ```
 
-Add one of the following to your `remappings.txt`, depending on how you installed the library:
-```
-# forge install
-@taceo/poseidon2/=lib/poseidon2-solidity/src/
+### BLS12-381
 
-# Soldeer
-@taceo/poseidon2/=dependencies/poseidon2-0.3.0/src/
+The same API, including the scalar overloads, is available over the
+BLS12-381 scalar field:
+
+```solidity
+import "@taceo/poseidon2/Poseidon2T2_BLS12_381.sol";
+import "@taceo/poseidon2/Poseidon2T3_BLS12_381.sol";
+import "@taceo/poseidon2/Poseidon2T4_BLS12_381.sol";
+
+uint256 h2 = Poseidon2T2_BLS12_381.compress([a, b]);
+uint256 h3 = Poseidon2T3_BLS12_381.compress([a, b, c]);
+uint256 h4 = Poseidon2T4_BLS12_381.compress([a, b, c, d]);
 ```
+
+The parameters match the [HorizenLabs reference instance](https://github.com/HorizenLabs/poseidon2/blob/main/plain_implementations/src/poseidon2/poseidon2_instance_bls12.rs)
+and [TaceoLabs/eddsa-babyjubjub](https://github.com/TaceoLabs/eddsa-babyjubjub/tree/main/poseidon2/src/bls12_381).
+The BLS12-381 prime is about 0.45 * 2^256, which leaves no headroom for the lazy
+reduction used by the BN254 libraries, so every linear layer reduces its outputs
+with `addmod`. This costs roughly 8% more gas than BN254 at the same bytecode size:
+
+| State size | BN254 gas | BLS12-381 gas | Difference | BN254 runtime | BLS12-381 runtime |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| T2 | 11,252 | 12,117 | +7.7% | 5,161 bytes | 5,337 bytes |
+| T3 | 14,169 | 15,380 | +8.5% | 6,254 bytes | 6,393 bytes |
+| T4 | 25,724 | 28,002 | +8.9% | 6,760 bytes | 6,739 bytes |
+
+Gas is for the direct checked library entrypoint, measured as in the BN254
+tables above (`forge test --match-path test/Poseidon2Gas.t.sol --gas-report`).
 
 ## Security
 

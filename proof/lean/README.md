@@ -20,7 +20,16 @@ arithmetic in `src/Poseidon2T2_BN254.sol`, `src/Poseidon2T3_BN254.sol`, and
   finitely many syntactic shapes of `unchecked` block that appear across the three
   permutations, so each applies to every occurrence of its shape.
 
-Run it with:
+`Poseidon2NoOverflowBLS12_381.lean` proves the same property for
+`src/Poseidon2T{2,3,4}_BLS12_381.sol`. The BLS12-381 prime is about `0.45 * 2^256`
+(`2 * PRIME < 2^256 < 3 * PRIME`), so those files keep every lane `< PRIME` at each
+round boundary and only ever `add` two reduced operands. The file proves that this
+single shape cannot wrap (`reducedAdd_safe`), applies it to every Yul helper
+(`t2Layers_safe`, `t3Layers_safe`, `t4Layers_safe`, `roundConstantAdd_safe`,
+`allUncheckedBlockShapes_safe`), and shows why T4 multiplies by 4 with `mulmod`
+instead of `shl` (`shl2_can_overflow`).
+
+Run both with:
 
 ```sh
 lake build

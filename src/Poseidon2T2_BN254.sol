@@ -87,7 +87,7 @@ library Poseidon2T2_BN254 {
     /// depends on it.
     function _perm(uint256 l, uint256 r) private pure returns (uint256 resultL, uint256 resultR) {
         assembly {
-            let p := 0x30644e72e131a029b85045b68181585d2833e84879b9709143e1f593f0000001
+            let p := PRIME
             function pow5(x, q) -> y {
                 let x2 := mulmod(x, x, q)
                 y := mulmod(mulmod(x2, x2, q), x, q)

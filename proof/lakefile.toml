@@ -1,7 +1,11 @@
 name = "poseidon2-solidity-proof"
 version = "0.1.0"
-defaultTargets = ["Poseidon2NoOverflow"]
+defaultTargets = ["Poseidon2NoOverflow", "Poseidon2NoOverflowBLS12_381"]
 
 [[lean_lib]]
 name = "Poseidon2NoOverflow"
+srcDir = "lean"
+
+[[lean_lib]]
+name = "Poseidon2NoOverflowBLS12_381"
 srcDir = "lean"

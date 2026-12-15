@@ -112,7 +112,7 @@ library Poseidon2T4_BLS12_381 {
         returns (uint256 r0, uint256 r1, uint256 r2, uint256 r3)
     {
         assembly {
-            let p := 0x73eda753299d7d483339d80809a1d80553bda402fffe5bfeffffffff00000001
+            let p := PRIME
             function pow5(x, q) -> y {
                 let x2 := mulmod(x, x, q)
                 y := mulmod(mulmod(x2, x2, q), x, q)
@@ -131,10 +131,10 @@ library Poseidon2T4_BLS12_381 {
             }
             function mi(a, b, c, d, q) -> oa, ob, oc, od {
                 let sum := addmod(add(a, b), add(c, d), q)
-                oa := addmod(mulmod(a, 0x07564ad691bf01c8601d68757a561d224f00f313ada673ab83e6255fb4fd5b3d, q), sum, q)
-                ob := addmod(mulmod(b, 0x6184e3be38549f7c0850cd069b32f6decbfde312dd4b8c18349b1b3776a6eaa4, q), sum, q)
-                oc := addmod(mulmod(c, 0x419289088178ad742be6f78425c0156b6546a18fd338f0169937dea46cfb64d2, q), sum, q)
-                od := addmod(mulmod(d, 0x3244cdec173b71a4659e2529b499362dac10cb2fd17562860c8bb9d0fd45b787, q), sum, q)
+                oa := addmod(mulmod(a, MAT_DIAG_0, q), sum, q)
+                ob := addmod(mulmod(b, MAT_DIAG_1, q), sum, q)
+                oc := addmod(mulmod(c, MAT_DIAG_2, q), sum, q)
+                od := addmod(mulmod(d, MAT_DIAG_3, q), sum, q)
             }
             s0, s1, s2, s3 := me(s0, s1, s2, s3, p)
             s0 := pow5(add(s0, 0x1a3bdcbfc11dabfb6ed0dd5f5a9b38191488bce9eecd811c10f9378b32db8c61), p)

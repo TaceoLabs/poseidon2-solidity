@@ -94,7 +94,7 @@ library Poseidon2T2_BLS12_381 {
     /// Precondition: every input must already be < PRIME; the bound above depends on it.
     function _perm(uint256 s0, uint256 s1) private pure returns (uint256 r0, uint256 r1) {
         assembly {
-            let p := 0x73eda753299d7d483339d80809a1d80553bda402fffe5bfeffffffff00000001
+            let p := PRIME
             function pow5(x, q) -> y {
                 let x2 := mulmod(x, x, q)
                 y := mulmod(mulmod(x2, x2, q), x, q)
